@@ -1,0 +1,72 @@
+{
+  "source_kind": "olist",
+  "source_url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+  "sha256": {
+    "olist_orders_dataset.csv": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf",
+    "olist_order_items_dataset.csv": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279",
+    "olist_products_dataset.csv": "3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc",
+    "olist_customers_dataset.csv": "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2",
+    "product_category_name_translation.csv": "a81f0d1f27b27e7293f761bc79e3ce8f348ee39c4b3ed3e49bde38f478586278"
+  },
+  "checks": {
+    "orders": {
+      "rows": 99441,
+      "primary_key": [
+        "order_id"
+      ],
+      "duplicates": 0
+    },
+    "items": {
+      "rows": 112650,
+      "primary_key": [
+        "order_id",
+        "order_item_id"
+      ],
+      "duplicates": 0
+    },
+    "products": {
+      "rows": 32951,
+      "primary_key": [
+        "product_id"
+      ],
+      "duplicates": 0
+    },
+    "customers": {
+      "rows": 99441,
+      "primary_key": [
+        "customer_id"
+      ],
+      "duplicates": 0
+    },
+    "translation": {
+      "rows": 71,
+      "primary_key": [
+        "product_category_name"
+      ],
+      "duplicates": 0
+    },
+    "order_purchase_timestamp": {
+      "missing_or_invalid": 0
+    },
+    "order_delivered_customer_date": {
+      "missing_or_invalid": 2965
+    },
+    "order_estimated_delivery_date": {
+      "missing_or_invalid": 0
+    }
+  },
+  "raw_date_min": "2016-09-04",
+  "raw_date_max": "2018-10-17",
+  "date_min": "2016-09-15",
+  "date_max": "2018-08-29",
+  "included_orders": 96478,
+  "delivered_without_items": 0,
+  "unknown_category_items": 1627,
+  "eligible_late_orders": 96470,
+  "currency": "BRL",
+  "late_policy": "calendar_date_strictly_after_estimated_date",
+  "notes": [
+    "区间按下单时间；已交付状态是数据快照状态。",
+    "最近一个月按符合口径订单的最大下单日期所在自然月，不保证该月完整。"
+  ]
+}

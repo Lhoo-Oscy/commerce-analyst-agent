@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+data/raw/
+data/*.sqlite*
+data/*.tmp*
+data/downloads/
+artifacts/
+*.log
+
+data-demo/
+.idea/
