@@ -12,22 +12,11 @@ from .schemas import QuerySpec
 from .sql_guard import compare_rows
 
 
-def grade(run, case, oracle):
-    expected_action = case.get("action", "analyze")
-    if expected_action == "clarify":
-        return run["status"] == "waiting", "应先澄清"
-    if expected_action == "unsupported":
-        return run["status"] == "unsupported", "应说明不支持"
-    if run["status"] != "completed":
-        return False, "任务未完整完成: " + run["status"]
-    target = QuerySpec.model_validate(case["spec"])
+def _has_correct_query(target, queries, oracle, *, allow_equivalent_total):
     expected = oracle.answer(target)
-    for evidence in run.get("evidence", []):
-        if evidence["status"] not in ("verified", "executed_unverified"):
-            continue
-        actual_spec = QuerySpec.model_validate(evidence["spec"])
+    for actual_spec, rows in queries:
         equivalent_single_filter = (
-            target.dimension == "total" and
+            allow_equivalent_total and target.dimension == "total" and
             ((actual_spec.dimension == "category" and len(target.categories) == 1)
              or (actual_spec.dimension == "state" and len(target.states) == 1))
         )
@@ -42,7 +31,7 @@ def grade(run, case, oracle):
         if actual_dates != gold_dates:
             continue
         labels = {p.label: target.periods[i].label for i, p in enumerate(actual_spec.periods)}
-        actual = [{**r, "period": labels.get(r["period"], r["period"])} for r in evidence["rows"]]
+        actual = [{**r, "period": labels.get(r["period"], r["period"])} for r in rows]
         if equivalent_single_filter:
             member = target.categories[0] if actual_spec.dimension == "category" else target.states[0]
             if any(row["group_key"] != member for row in actual):
@@ -52,10 +41,31 @@ def grade(run, case, oracle):
         if len(set(keys)) != len(keys):
             continue
         if not compare_rows(actual, expected, target.metrics):
-            if run.get("report", {}).get("rejected_citations"):
-                return False, "报告含无效引用"
-            return True, "数值、分组、期间与独立 Pandas 参考结果一致"
-    return False, "未找到与题目口径一致的完整正确查询"
+            return True
+    return False
+
+
+def grade(run, case, oracle):
+    expected_action = case.get("action", "analyze")
+    if expected_action == "clarify":
+        return run["status"] == "waiting", "应先澄清"
+    if expected_action == "unsupported":
+        return run["status"] == "unsupported", "应说明不支持"
+    if run["status"] != "completed":
+        return False, "任务未完整完成: " + run["status"]
+    specifications = case["specs"] if "specs" in case else [case["spec"]]
+    if not specifications:
+        raise ValueError("分析题至少需要一个参考查询规格")
+    targets = [QuerySpec.model_validate(spec) for spec in specifications]
+    queries = [(QuerySpec.model_validate(evidence["spec"]), evidence["rows"])
+               for evidence in run.get("evidence", []) if evidence["status"] in ("verified", "executed_unverified")]
+    missing = [target.dimension for target in targets if not _has_correct_query(
+        target, queries, oracle, allow_equivalent_total=len(targets) == 1)]
+    if missing:
+        return False, "未找到与题目口径一致的完整正确查询: " + ", ".join(missing)
+    if run.get("report", {}).get("rejected_citations"):
+        return False, "报告含无效引用"
+    return True, "数值、分组、期间与独立 Pandas 参考结果一致"
 
 
 def evaluate(service, cases_path: Path, output_dir: Path, *, split="dev", variants=None, limit=None):

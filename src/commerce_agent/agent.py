@@ -25,7 +25,7 @@ def create_analysis_plan(**kwargs):
 
 @tool("run_analysis_query", args_schema=QueryRequest)
 def run_analysis_query(**kwargs):
-    """执行一条只读SQLite分析查询。sql必须与声明spec一致，输出period/group_key和指标列。"""
+    """执行一条只读SQLite分析查询。SQL须与spec一致，只输出period、group_key和声明的指标列。"""
     return kwargs
 
 
@@ -168,6 +168,7 @@ class AnalystGraph:
         system = CATALOG + """
 根据分析计划选择下一项查询工具；可在一次回复中调用多个查询。
 先完成total，再完成计划要求的其他维度；不要重复成功查询，不得改变期间、指标或过滤条件。
+SQL只输出period、group_key和已声明的指标列，前两列为非空文本，指标为数值或NULL。
 SQL出错或核验失败时读反馈修正，单个规格最多两次修正。
 不使用工具查询之外的知识编造数据。全部完成后调用finish_analysis。
 报告摘要与observation用定性语言，数值由程序从引用单元格填入；不要输出任何自行计算的数值。

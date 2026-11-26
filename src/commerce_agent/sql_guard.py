@@ -100,15 +100,24 @@ class QueryEngine:
         result = {"sql": sql, "spec": spec.model_dump(mode="json"), "checks": [], "status": "error",
                   "columns": [], "rows": [], "truncated": False}
         try:
-            result.update(self.execute(sql, deadline=deadline))
+            output = self.execute(sql, deadline=deadline)
+            result["truncated"] = output["truncated"]
             required = {"period", "group_key", *spec.metrics}
-            if not required.issubset(result["columns"]):
-                raise QueryError("缺少输出列: " + ", ".join(sorted(required - set(result["columns"]))))
+            columns = set(output["columns"])
+            if missing := required - columns:
+                raise QueryError("缺少输出列: " + ", ".join(sorted(missing)))
+            if columns - required:
+                raise QueryError("输出列只能包含 period、group_key 和声明的指标")
             if result["truncated"]:
                 raise QueryError("结果超过行数上限，截断结果不可用于完整核验和报告")
-            if any(row["period"] is None or row["group_key"] is None for row in result["rows"]):
-                raise QueryError("period 和 group_key 不得为空")
-            keys = [(str(r["period"]), str(r["group_key"])) for r in result["rows"]]
+            rows = output["rows"]
+            if any(not isinstance(row[key], str) or not row[key].strip()
+                   for row in rows for key in ("period", "group_key")):
+                raise QueryError("period 和 group_key 必须为非空文本")
+            if any(not isinstance(value, (int, float)) or not math.isfinite(value)
+                   for row in rows for metric in spec.metrics if (value := row[metric]) is not None):
+                raise QueryError("指标列必须是有限数值或 NULL")
+            keys = [(row["period"], row["group_key"]) for row in rows]
             if len(set(keys)) != len(keys):
                 raise QueryError("存在重复期间/分组")
             result["checks"].append({"name": "shape_and_completeness", "passed": True})
@@ -116,7 +125,7 @@ class QueryEngine:
                 expected = self.execute(reference_sql(spec), deadline=deadline)
                 if expected["truncated"]:
                     raise QueryError("参考结果超过行数上限，需缩小范围")
-                errors = compare_rows(result["rows"], expected["rows"], spec.metrics)
+                errors = compare_rows(rows, expected["rows"], spec.metrics)
                 if errors:
                     result["checks"].append({"name": "metric_reference", "passed": False, "details": errors[:8]})
                     raise QueryError("指标核验失败: " + "; ".join(errors[:3]))
@@ -125,12 +134,12 @@ class QueryEngine:
                     total = spec.model_copy(update={"dimension": "total"})
                     totals = self.execute(reference_sql(total), deadline=deadline)
                     for row in totals["rows"]:
-                        observed = sum(float(r["gmv"] or 0) for r in result["rows"] if r["period"] == row["period"])
+                        observed = sum(float(r["gmv"] or 0) for r in rows if r["period"] == row["period"])
                         if abs(observed - float(row["gmv"])) > 0.005:
                             raise QueryError("分组金额之和与总金额不一致")
                     result["checks"].append({"name": "additive_gmv_reconciliation", "passed": True})
-            result["status"] = "verified" if verify else "executed_unverified"
-            if not result["rows"] or all(r.get("orders") == 0 for r in result["rows"]):
+            result.update(output, status="verified" if verify else "executed_unverified")
+            if not rows or all(r.get("orders") == 0 for r in rows):
                 result["warning"] = "该范围无符合口径的订单；NULL 比率不代表零。"
         except (QueryError, ValueError, TypeError) as exc:
             result["error"] = str(exc)

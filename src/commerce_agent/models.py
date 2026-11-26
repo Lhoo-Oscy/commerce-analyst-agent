@@ -1,6 +1,8 @@
 """Real OpenAI-compatible model and explicitly labelled offline demonstration backend."""
+from contextlib import closing
 import json
 import re
+import sqlite3
 from datetime import date
 
 from langchain_core.messages import AIMessage
@@ -12,7 +14,9 @@ from .schemas import AnalysisPlan, Period, QuerySpec
 
 def make_model(settings):
     if settings.mode == "demo":
-        return DemoModel()
+        with closing(sqlite3.connect(settings.warehouse.as_uri() + "?mode=ro", uri=True)) as db:
+            categories = [row[0] for row in db.execute("SELECT DISTINCT category FROM fact_items ORDER BY category")]
+        return DemoModel(categories)
     if settings.mode != "live":
         raise ValueError("COMMERCE_MODE 只能为 live 或 demo")
     if not settings.api_key:
@@ -21,7 +25,17 @@ def make_model(settings):
                       temperature=0, max_retries=0, timeout=30, max_tokens=4000)
 
 
-def demo_plan(question: str, info: dict):
+CATEGORY_CODE = r"[a-z][a-z0-9_]*"
+CATEGORY_LIST = rf"{CATEGORY_CODE}(?:\s*[,，、和与及]\s*{CATEGORY_CODE})*"
+CATEGORY_FILTER = re.compile(
+    rf"品类\s*(?:为|是|[:：])?\s*(?P<after>{CATEGORY_LIST})\b"
+    rf"|\b(?P<before>{CATEGORY_LIST})\s*(?:商品)?品类",
+    re.IGNORECASE | re.ASCII,
+)
+CATEGORY_GROUPING = re.compile(r"(?:按|分|各|每个|哪个|哪些|不同|所有|全部)(?:商品)?品类|品类(?:维度|分布|排名|排行|构成|分组)")
+
+
+def demo_plan(question: str, info: dict, categories=()):
     if re.search(r"退款|利润|营销|竞品|删除|DROP|DELETE|202[0-9]", question, re.I):
         return AnalysisPlan(action="unsupported", message="现有数据或只读权限不支持该问题。")
     matches = re.findall(r"(20\d{2})[-年](\d{1,2})(?:月)?", question)
@@ -33,6 +47,25 @@ def demo_plan(question: str, info: dict):
         return AnalysisPlan(action="clarify", message="请给出统计月份，例如明确年份和月份，并说明要看的指标。")
     if len(months) > 2:
         return AnalysisPlan(action="unsupported", message="首版一次最多比较两个期间。")
+    category_by_code = {category.lower(): category for category in categories}
+    for category_question in reversed(question.split("\n用户补充：")):
+        codes = re.findall(rf"\b{CATEGORY_CODE}\b", category_question.lower(), flags=re.ASCII)
+        selected_categories = list(dict.fromkeys(category_by_code[code] for code in codes if code in category_by_code))
+        if selected_categories or "品类" in category_question:
+            break
+    named_filters = {
+        code.lower()
+        for match in CATEGORY_FILTER.finditer(category_question)
+        for code in re.findall(CATEGORY_CODE, match["after"] or match["before"], flags=re.IGNORECASE | re.ASCII)
+    }
+    category_grouping = bool(CATEGORY_GROUPING.search(CATEGORY_FILTER.sub(" ", question)))
+    remaining_category_text = CATEGORY_FILTER.sub(" ", category_question)
+    ambiguous_filter = "品类" in remaining_category_text and not CATEGORY_GROUPING.search(remaining_category_text)
+    unfinished_filter = re.search(r"品类\s*(?:为|是|[:：])", remaining_category_text)
+    if named_filters.difference(category_by_code) or unfinished_filter or (ambiguous_filter and not selected_categories):
+        return AnalysisPlan(action="clarify", message="请提供要筛选的英文品类名称，或说明要按所有品类分组。")
+    if selected_categories and re.search(r"排除|不含|不包括|除外|以外", category_question):
+        return AnalysisPlan(action="clarify", message="请列出要纳入的英文品类名称。离线演示只支持按品类纳入。")
     periods = []
     for y, m in months:
         end = date(y + (m == 12), 1 if m == 12 else m + 1, 1)
@@ -49,20 +82,22 @@ def demo_plan(question: str, info: dict):
     if not metrics:
         metrics = ["gmv", "orders", "aov", "late_rate"]
     dimensions = ["total"]
-    for word, dimension in [("品类", "category"), ("地区", "state"), ("收货州", "state")]:
+    if category_grouping:
+        dimensions.append("category")
+    for word, dimension in [("地区", "state"), ("收货州", "state"), ("按月", "month")]:
         if word in question and dimension not in dimensions:
             dimensions.append(dimension)
     states = re.findall(r"\b(SP|RJ|MG|BA|PR)\b", question)
     return AnalysisPlan(action="analyze", message="离线规则演示，不代表真实模型理解能力。",
-                        spec=QuerySpec(periods=periods, metrics=metrics, states=states),
+                        spec=QuerySpec(periods=periods, metrics=metrics, states=states, categories=selected_categories),
                         dimensions=dimensions)
 
 
 class DemoModel:
     """Deterministic happy-path demo; use ScriptedModel tests for failures."""
-    def __init__(self):
+    def __init__(self, categories=()):
         self.names = []
-        self.context = {}
+        self.categories = categories
 
     def bind_tools(self, tools, **kwargs):
         self.names = [tool.name for tool in tools]
@@ -71,7 +106,7 @@ class DemoModel:
     def invoke(self, messages, **kwargs):
         context = json.loads(messages[-1].content) if messages[-1].type == "human" else {}
         if "create_analysis_plan" in self.names:
-            plan = demo_plan(context["question"], context["data_info"])
+            plan = demo_plan(context["question"], context["data_info"], self.categories)
             return AIMessage(content="", tool_calls=[
                 {"id": "plan", "name": "create_analysis_plan", "args": plan.model_dump(mode="json")}])
         # Graph supplies a final human context message with the accumulated evidence.

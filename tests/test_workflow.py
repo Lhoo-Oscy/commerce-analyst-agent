@@ -1,5 +1,6 @@
 from dataclasses import replace
 from langchain_core.messages import AIMessage
+import pytest
 from commerce_agent.models import DemoModel, ScriptedModel
 from commerce_agent.queries import reference_sql
 from commerce_agent.service import AnalysisService
@@ -28,6 +29,48 @@ def test_full_graph(settings):
     assert total["delta"] == -70
     service.close()
 
+
+@pytest.mark.parametrize("question, categories, gmv", [
+    ("统计2018年7月 electronics 品类的成交商品金额", ["electronics"], 200),
+    ("统计2018年7月品类为 ELECTRONICS 的成交商品金额", ["electronics"], 200),
+    ("统计2018年7月品类 electronics、books 的成交商品金额", ["electronics", "books"], 250),
+])
+def test_demo_preserves_requested_category_filters(settings, question, categories, gmv):
+    service = AnalysisService(settings)
+    try:
+        run = service.create(question)
+        assert run["status"] == "completed"
+        assert run["plan"]["spec"]["categories"] == categories
+        assert run["plan"]["dimensions"] == ["total"]
+        assert run["evidence"][0]["status"] == "verified"
+        assert run["evidence"][0]["rows"][0]["gmv"] == gmv
+    finally:
+        service.close()
+
+
+def test_demo_clarifies_unknown_category_and_accepts_the_correction(settings):
+    service = AnalysisService(settings)
+    try:
+        run = service.create("统计2018年7月品类 electronics、unlisted 的成交商品金额")
+        assert run["status"] == "waiting"
+        assert not run["evidence"]
+        resumed = service.resume(run["id"], "只看 books")
+        assert resumed["status"] == "completed"
+        assert resumed["plan"]["spec"]["categories"] == ["books"]
+        assert resumed["evidence"][0]["rows"][0]["gmv"] == 50
+    finally:
+        service.close()
+
+
+def test_demo_honors_month_grouping(settings):
+    service = AnalysisService(settings)
+    try:
+        run = service.create("比较2018年7月和2018年8月成交商品金额，按月份分组")
+        assert run["status"] == "completed"
+        assert [item["spec"]["dimension"] for item in run["evidence"]] == ["total", "month"]
+    finally:
+        service.close()
+
 def test_resume_after_restart(settings):
     service = AnalysisService(settings, DemoModel())
     run = service.create("成交订单量是多少？")
@@ -55,6 +98,7 @@ def test_metric_error_repair(settings, july):
     run = service.create("2018年7月全部指标")
     assert run["status"] == "completed"
     assert "核验" in run["evidence"][0]["error"]
+    assert not run["evidence"][0]["rows"]
     service.close()
 
 def test_retry_limit(settings, july):

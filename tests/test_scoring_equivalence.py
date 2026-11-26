@@ -29,3 +29,30 @@ def test_equivalence_does_not_accept_wrong_amount_or_duplicate_rows(settings, ju
     duplicate = deepcopy(run)
     duplicate["evidence"][0]["rows"].append(deepcopy(duplicate["evidence"][0]["rows"][0]))
     assert not grade(duplicate, case, PandasOracle(settings.warehouse))[0]
+
+
+def test_compound_case_requires_correct_results_for_every_dimension(settings, july):
+    category = july.model_copy(update={"dimension": "category"})
+    state = july.model_copy(update={"dimension": "state", "metrics": [Metric.ORDERS]})
+    case = {"action": "analyze", "specs": [spec.model_dump(mode="json") for spec in (category, state)]}
+    engine = QueryEngine(settings.warehouse)
+    oracle = PandasOracle(settings.warehouse)
+    category_result = engine.run(reference_sql(category), category)
+    state_result = engine.run(reference_sql(state), state)
+    run = {"status": "completed", "evidence": [category_result]}
+    assert not grade(run, case, oracle)[0]
+
+    wrong_state = deepcopy(state_result)
+    wrong_state["rows"][0]["orders"] += 1
+    run["evidence"].append(wrong_state)
+    assert not grade(run, case, oracle)[0]
+
+    run["evidence"].append(state_result)
+    assert grade(run, case, oracle)[0]
+
+
+def test_compound_case_cannot_use_a_group_for_the_requested_total(settings, july):
+    run, legacy_case = record(settings, july)
+    category = run["evidence"][0]["spec"]
+    case = {"action": "analyze", "specs": [legacy_case["spec"], category]}
+    assert not grade(run, case, PandasOracle(settings.warehouse))[0]

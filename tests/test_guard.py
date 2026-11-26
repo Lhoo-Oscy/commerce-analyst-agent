@@ -41,6 +41,23 @@ def test_truncation(settings, july):
     result = QueryEngine(settings.warehouse, max_rows=1).run(reference_sql(spec), spec)
     assert result["truncated"]
     assert result["status"] == "error"
+    assert not result["rows"]
+
+
+@pytest.mark.parametrize("verify", [True, False])
+@pytest.mark.parametrize("column_change, replacement, message", [
+    (" AS period", " AS period, 'diagnostic value' AS extra", "输出列只能包含"),
+    (" AS late_rate", " AS wrong_rate", "缺少输出列"),
+    ("'全部' AS group_key", "1 AS group_key", "必须为非空文本"),
+    ("COALESCE(SUM(gmv_cents),0)/100.0 AS gmv", "'200' AS gmv", "指标列必须是有限数值"),
+])
+def test_rejects_results_outside_the_output_schema(settings, july, verify, column_change, replacement, message):
+    sql = reference_sql(july).replace(column_change, replacement)
+    result = QueryEngine(settings.warehouse).run(sql, july, verify=verify)
+    assert result["status"] == "error"
+    assert message in result["error"]
+    assert not result["rows"]
+    assert not result["columns"]
 
 def test_deadline(settings):
     with pytest.raises(QueryError, match="超时"):
