@@ -2,7 +2,7 @@
 
 基于 Python、LangChain、LangGraph 的本地电商分析助手。V2 提供 12 项指标、标准查询编译、单层下钻、受限探索和自然月追问。
 
-**[V2 运行与演示](docs/V2.md) · [离线对照](docs/V2_EXPERIMENTS.md) · [任务与验收](tests.md)**
+**[真实模型实验与独立测试](docs/V2_LIVE.md) · [V2 运行与演示](docs/V2.md) · [离线对照](docs/V2_EXPERIMENTS.md) · [任务与验收](tests.md)**
 
 下文保留原有四指标模式的说明。CLI 和 API 未指定 variant 时沿用 verified。
 
