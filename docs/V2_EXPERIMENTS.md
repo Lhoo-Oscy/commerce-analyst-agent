@@ -18,3 +18,14 @@
 ## C4 复跑
 
 对明确单日请求校正起止日期，在 V2 规划前拒绝缺少数据来源的投放指标。使用同一开发子集单独[复跑 V2](../evaluation/v2-dev-retest.json)，70/70，其中 55 题有数值，另 15 题为澄清或不支持。规则演示调用 63 次，实际 SQL 执行 80 次。已根据这些题修复过代码，不视为独立测试分数。
+
+## 扩展任务和验证集
+
+- 10 个扩展开发任务包括 5 次按件数筛选整单和 5 次追问。[首次运行](../evaluation/v2-dev-extension.json)有一题未完成，按订单聚合前先限定日期，[复跑](../evaluation/v2-dev-extension-retest.json)通过 10/10。没有延长查询超时。
+- 验证集首轮[共同任务](../evaluation/v2-validation-common.json)通过 10/20，[扩展任务](../evaluation/v2-validation-extension.json)通过 10/10。规则演示把临近品类的州代码当作英文品类，还把“平均订单金额”解释为销售额。修正后[共同任务](../evaluation/v2-validation-retest-common.json)通过 20/20，[扩展任务](../evaluation/v2-validation-retest-extension.json)通过 10/10。该验证集已用于修正解析规则。
+- 手工演示在真实 Olist 数据副本使用离线规则模型。2018 年 8 月相比 7 月，成交商品金额下降 29,376.82 BRL，watches_gifts 变化为 −25,397.73 BRL。下钻至该品类在各州的明细汇总后逐期对账通过。8 月数据不完整，不做需求或因果判断。
+- 40 道独立测试任务尚未运行。没有调用真实模型。题目、指标和评测均处于项目验证阶段。
+
+## 最终开发集回归
+
+4ea6694 源码的 V2 离线演示在[共同开发任务](../evaluation/v2-final-dev-common.json)通过 70/70，[扩展开发任务](../evaluation/v2-final-dev-extension.json)通过 10/10。共 80 个任务，含已修复的样例。最终 pytest 回归包含 92 项，通过 92 项，Ruff 检查无错误。

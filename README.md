@@ -1,6 +1,10 @@
 # 电商经营分析 Agent
 
-基于 Python、LangChain、LangGraph 的本地电商分析助手。支持四个指标、三个分组维度、两个期间比较；输出可下载的 SQL、结果表、核验记录与报告。
+基于 Python、LangChain、LangGraph 的本地电商分析助手。V2 提供 12 项指标、标准查询编译、单层下钻、受限探索和自然月追问。
+
+**[V2 运行与演示](docs/V2.md) · [离线对照](docs/V2_EXPERIMENTS.md) · [任务与验收](tests.md)**
+
+下文保留原有四指标模式的说明。CLI 和 API 未指定 variant 时沿用 verified。
 
 **业务边界**：分析可观察的数值构成，不证明营销、竞争等因果关系。不支持退款、利润、实时经营数据或修改数据库。单用户、一个 API worker。
 
