@@ -80,7 +80,7 @@ class ReportDraft(StrictModel):
 
 class CreateAnalysis(StrictModel):
     question: str = Field(min_length=1, max_length=4000)
-    variant: Literal["verified", "baseline"] = "verified"
+    variant: Literal["verified", "baseline", "compiled", "v2"] = "verified"
 
 
 class ResumeAnalysis(StrictModel):

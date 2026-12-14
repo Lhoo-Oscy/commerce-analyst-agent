@@ -56,7 +56,7 @@ def main():
     subs.add_parser("data-info")
     analyze = subs.add_parser("analyze")
     analyze.add_argument("question")
-    analyze.add_argument("--variant", choices=["verified", "baseline"], default="verified")
+    analyze.add_argument("--variant", choices=["verified", "baseline", "compiled", "v2"], default="verified")
     resume = subs.add_parser("resume")
     resume.add_argument("run_id")
     resume.add_argument("answer")

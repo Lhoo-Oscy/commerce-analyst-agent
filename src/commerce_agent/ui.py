@@ -49,8 +49,9 @@ if page == "分析工作台":
                               for v in METRICS.values()]))
     question = st.text_area("分析问题", "比较2018年7月和2018年8月的成交商品金额、订单量和客单价，"
                             "并按品类和地区分析金额变化。")
-    variant = st.selectbox("执行模式", ["verified", "baseline"],
-                          format_func=lambda x: "带指标核验" if x == "verified" else "基础 ReAct 基线（不做指标核验）")
+    labels_by_mode = {"v2": "V2 智能分析", "compiled": "标准指标编译",
+                      "verified": "V1 带指标核验", "baseline": "V1 基础 ReAct 基线"}
+    variant = st.selectbox("执行模式", list(labels_by_mode), format_func=labels_by_mode.get)
     if st.button("开始分析", type="primary", disabled=not question.strip()):
         with st.spinner("正在规划、查询和核验…"):
             run = request("POST", "/analyses", json={"question": question, "variant": variant})
@@ -69,6 +70,9 @@ if page == "分析工作台":
         if run:
             st.subheader("执行结果")
             st.caption(f"任务 {run_id} · 状态 {run['status']} · {run['backend']} / {run['variant']}")
+            for event in run.get("trace", []):
+                if event["event"] == "route":
+                    st.caption(f"路由 {event['path']} · 实际 SQL 执行 {sum(q.get('sql_executions', 0) for q in run.get('evidence', []))} 次")
             columns = st.columns(4)
             for col, label, value in zip(columns, ["模型调用", "SQL尝试", "输入/输出Token", "耗时"],
                 [run.get("model_calls", 0), run.get("query_calls", 0),
@@ -89,7 +93,7 @@ if page == "分析工作台":
             report = run.get("report")
             if report:
                 for evidence in run.get("evidence", []):
-                    if evidence["status"] in ("verified", "executed_unverified") and evidence["spec"].get("dimension") == "total":
+                    if evidence["status"] in ("verified", "executed_unverified", "compiled") and evidence["spec"].get("dimension") == "total":
                         for row in evidence["rows"]:
                             st.markdown(f"**统计期间：{row['period']}**")
                             metrics = evidence["spec"]["metrics"]
