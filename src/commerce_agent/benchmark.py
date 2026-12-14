@@ -124,7 +124,7 @@ def benchmark(settings, split="dev", modes=MODES, limit=None, extension=False, l
                     prior = None
                     try:
                         run = service.create(case["question"], variant)
-                        if "follow" in case and run["status"] == "completed" and hasattr(service, "follow"):
+                        if "follow" in case and run["status"] == "completed":
                             prior = run
                             run = service.follow(prior["id"], case["follow"])
                         result = measure(run, case, oracle, prior)

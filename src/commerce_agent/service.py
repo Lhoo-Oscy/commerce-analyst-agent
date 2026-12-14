@@ -12,6 +12,7 @@ from langgraph.types import Command
 from .agent import AnalystGraph
 from .config import source_hash
 from .ingest import metadata
+from .follow import resolve
 from .models import make_model
 from .storage import RunStore, utc_now
 
@@ -61,12 +62,24 @@ class AnalysisService:
     def fingerprint(self):
         return hashlib.sha256(json.dumps(self.info, sort_keys=True).encode()).hexdigest()
 
-    def create(self, question, variant="verified"):
+    def follow(self, run_id, question):
+        return self.create(question, "v2", parent_id=run_id)
+
+    def create(self, question, variant="verified", *, parent_id=None):
         if variant not in ("verified", "baseline", "compiled", "v2"):
             raise ValueError("未知分析模式")
         with self.exclusive():
             self.setup()
-            run = {"id": uuid4().hex, "created": utc_now(), "question": question,
+            turn = {}
+            if parent_id is not None:
+                parent = self.store.get(parent_id)
+                if parent["dataset_id"] != self.fingerprint:
+                    raise ValueError("数据版本已变化，请重新发起分析")
+                if parent["variant"] != "v2" or parent["status"] != "completed" or variant != "v2":
+                    raise ValueError("仅支持已完成的 V2 任务追问")
+                turn = {"parent_id": parent_id, "follow_up": question}
+                question = resolve(parent, question)
+            run = {**turn, "id": uuid4().hex, "created": utc_now(), "question": question,
                    "status": "running", "variant": variant, "backend": self.settings.mode,
                    "dataset_id": self.fingerprint, "data_info": self.info, "code_sha256": self.code_hash}
             self.store.put(run)

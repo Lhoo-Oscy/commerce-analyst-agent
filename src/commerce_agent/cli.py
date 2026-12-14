@@ -57,6 +57,9 @@ def main():
     analyze = subs.add_parser("analyze")
     analyze.add_argument("question")
     analyze.add_argument("--variant", choices=["verified", "baseline", "compiled", "v2"], default="verified")
+    follow = subs.add_parser("follow")
+    follow.add_argument("run_id")
+    follow.add_argument("question")
     resume = subs.add_parser("resume")
     resume.add_argument("run_id")
     resume.add_argument("answer")
@@ -90,6 +93,8 @@ def main():
         try:
             if args.command == "analyze":
                 result = service.create(args.question, args.variant)
+            elif args.command == "follow":
+                result = service.follow(args.run_id, args.question)
             elif args.command == "resume":
                 result = service.resume(args.run_id, args.answer)
             else:

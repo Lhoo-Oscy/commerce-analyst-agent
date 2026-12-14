@@ -79,6 +79,14 @@ if page == "分析工作台":
                  f"{run.get('input_tokens',0)}/{run.get('output_tokens',0)}",
                  f"{run.get('wall_elapsed',0):.1f}s"]):
                 col.metric(label, value)
+            if run["variant"] == "v2" and run["status"] == "completed":
+                with st.form("follow"):
+                    follow_text = st.text_input("基于此任务追问", placeholder="只看收货州 SP / 改看客单价 / 和上个月相比")
+                    if st.form_submit_button("新建追问任务") and follow_text.strip():
+                        child = request("POST", f"/analyses/{run_id}/follow", json={"answer": follow_text})
+                        if child:
+                            st.session_state.run_id = child["id"]
+                            st.rerun()
             if run["status"] == "waiting":
                 st.info(run["clarification"]["question"])
                 with st.form("clarify"):

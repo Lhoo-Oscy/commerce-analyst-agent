@@ -71,6 +71,14 @@ def read_analysis(run_id: str):
         raise translate_error(exc) from exc
 
 
+@app.post("/analyses/{run_id}/follow")
+def follow_analysis(run_id: str, body: ResumeAnalysis):
+    try:
+        return get_service().follow(run_id, body.answer)
+    except Exception as exc:
+        raise translate_error(exc) from exc
+
+
 @app.post("/analyses/{run_id}/resume")
 def resume_analysis(run_id: str, body: ResumeAnalysis):
     try:
