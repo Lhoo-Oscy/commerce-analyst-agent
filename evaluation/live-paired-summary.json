@@ -1,0 +1,375 @@
+{
+  "sha256": "45078c6d968b968439ef00c3c6aadcb2d22f456bd76fb3bcff2487294d84fee7",
+  "total": {
+    "input": 1888653,
+    "output": 234746,
+    "hits": 1025408,
+    "model_calls": 755,
+    "receipts": 755,
+    "sql_executions": 545,
+    "query_attempts": 436,
+    "n": 380,
+    "ok": 270,
+    "requested": 356,
+    "requested_ok": 246,
+    "tokens": 2123399,
+    "p50": 1.82,
+    "p95": 8.047,
+    "cost_cny": 1.822737,
+    "errors": {
+      "numeric": 2,
+      "dimension": 39,
+      "time": 2,
+      "intent": 5,
+      "first_turn": 5,
+      "metrics": 53,
+      "budget": 3,
+      "filter": 1
+    }
+  },
+  "splits": {
+    "dev": {
+      "scores": {
+        "baseline": {
+          "input": 546848,
+          "output": 71088,
+          "hits": 264192,
+          "model_calls": 205,
+          "receipts": 205,
+          "sql_executions": 86,
+          "query_attempts": 96,
+          "n": 70,
+          "ok": 48,
+          "requested": 65,
+          "requested_ok": 43,
+          "tokens": 617936,
+          "p50": 4.422,
+          "p95": 9.219,
+          "cost_cny": 0.572292,
+          "errors": {
+            "numeric": 2,
+            "time": 1,
+            "intent": 1,
+            "dimension": 9,
+            "metrics": 8,
+            "filter": 1
+          }
+        },
+        "verified": {
+          "input": 576498,
+          "output": 72502,
+          "hits": 272896,
+          "model_calls": 208,
+          "receipts": 208,
+          "sql_executions": 194,
+          "query_attempts": 100,
+          "n": 70,
+          "ok": 51,
+          "requested": 65,
+          "requested_ok": 46,
+          "tokens": 649000,
+          "p50": 4.6715,
+          "p95": 10.031,
+          "cost_cny": 0.599068,
+          "errors": {
+            "dimension": 9,
+            "time": 1,
+            "intent": 1,
+            "metrics": 7,
+            "budget": 1
+          }
+        },
+        "compiled": {
+          "input": 142184,
+          "output": 14613,
+          "hits": 97024,
+          "model_calls": 63,
+          "receipts": 63,
+          "sql_executions": 61,
+          "query_attempts": 61,
+          "n": 70,
+          "ok": 59,
+          "requested": 63,
+          "requested_ok": 52,
+          "tokens": 156797,
+          "p50": 1.2965,
+          "p95": 2.329,
+          "cost_cny": 0.105552,
+          "errors": {
+            "intent": 2,
+            "metrics": 1,
+            "dimension": 8
+          }
+        },
+        "v2": {
+          "input": 142184,
+          "output": 14562,
+          "hits": 100224,
+          "model_calls": 63,
+          "receipts": 63,
+          "sql_executions": 59,
+          "query_attempts": 59,
+          "n": 70,
+          "ok": 60,
+          "requested": 63,
+          "requested_ok": 53,
+          "tokens": 156746,
+          "p50": 1.188,
+          "p95": 2.266,
+          "cost_cny": 0.102212,
+          "errors": {
+            "intent": 1,
+            "metrics": 3,
+            "dimension": 6
+          }
+        },
+        "v2_explore": {
+          "input": 34148,
+          "output": 4605,
+          "hits": 18560,
+          "model_calls": 15,
+          "receipts": 15,
+          "sql_executions": 10,
+          "query_attempts": 5,
+          "n": 5,
+          "ok": 5,
+          "requested": 5,
+          "requested_ok": 5,
+          "tokens": 38753,
+          "p50": 5.046,
+          "p95": 5.5,
+          "cost_cny": 0.034379,
+          "errors": {}
+        },
+        "v2_follow": {
+          "input": 22500,
+          "output": 2157,
+          "hits": 14080,
+          "model_calls": 10,
+          "receipts": 10,
+          "sql_executions": 10,
+          "query_attempts": 10,
+          "n": 5,
+          "ok": 5,
+          "requested": 5,
+          "requested_ok": 5,
+          "tokens": 24657,
+          "p50": 2.296,
+          "p95": 2.813,
+          "cost_cny": 0.01733,
+          "errors": {}
+        },
+        "v2_overall": {
+          "input": 198832,
+          "output": 21324,
+          "hits": 132864,
+          "model_calls": 88,
+          "receipts": 88,
+          "sql_executions": 79,
+          "query_attempts": 74,
+          "n": 80,
+          "ok": 70,
+          "requested": 73,
+          "requested_ok": 63,
+          "tokens": 220156,
+          "p50": 1.2265000000000001,
+          "p95": 4.859,
+          "cost_cny": 0.153921,
+          "errors": {
+            "intent": 1,
+            "metrics": 3,
+            "dimension": 6
+          }
+        }
+      },
+      "pairs": {
+        "baseline->verified": {
+          "gain": 6,
+          "loss": 3,
+          "both": 45,
+          "neither": 16
+        },
+        "verified->compiled": {
+          "gain": 10,
+          "loss": 2,
+          "both": 49,
+          "neither": 9
+        },
+        "compiled->v2": {
+          "gain": 3,
+          "loss": 2,
+          "both": 57,
+          "neither": 8
+        }
+      }
+    },
+    "validation": {
+      "scores": {
+        "baseline": {
+          "input": 152495,
+          "output": 20383,
+          "hits": 93824,
+          "model_calls": 66,
+          "receipts": 66,
+          "sql_executions": 22,
+          "query_attempts": 25,
+          "n": 20,
+          "ok": 9,
+          "requested": 20,
+          "requested_ok": 9,
+          "tokens": 172878,
+          "p50": 4.5465,
+          "p95": 7.5,
+          "cost_cny": 0.142079,
+          "errors": {
+            "budget": 2,
+            "dimension": 3,
+            "metrics": 6
+          }
+        },
+        "verified": {
+          "input": 124738,
+          "output": 18872,
+          "hits": 74368,
+          "model_calls": 60,
+          "receipts": 60,
+          "sql_executions": 40,
+          "query_attempts": 22,
+          "n": 20,
+          "ok": 8,
+          "requested": 20,
+          "requested_ok": 8,
+          "tokens": 143610,
+          "p50": 4.484500000000001,
+          "p95": 6.063,
+          "cost_cny": 0.127345,
+          "errors": {
+            "dimension": 3,
+            "metrics": 9
+          }
+        },
+        "compiled": {
+          "input": 45109,
+          "output": 4720,
+          "hits": 29440,
+          "model_calls": 20,
+          "receipts": 20,
+          "sql_executions": 21,
+          "query_attempts": 21,
+          "n": 20,
+          "ok": 10,
+          "requested": 20,
+          "requested_ok": 10,
+          "tokens": 49829,
+          "p50": 1.2574999999999998,
+          "p95": 1.61,
+          "cost_cny": 0.035138,
+          "errors": {
+            "metrics": 10
+          }
+        },
+        "v2": {
+          "input": 45109,
+          "output": 4699,
+          "hits": 32640,
+          "model_calls": 20,
+          "receipts": 20,
+          "sql_executions": 22,
+          "query_attempts": 22,
+          "n": 20,
+          "ok": 10,
+          "requested": 20,
+          "requested_ok": 10,
+          "tokens": 49808,
+          "p50": 1.2735,
+          "p95": 2.125,
+          "cost_cny": 0.031918,
+          "errors": {
+            "metrics": 9,
+            "dimension": 1
+          }
+        },
+        "v2_explore": {
+          "input": 34278,
+          "output": 4572,
+          "hits": 14080,
+          "model_calls": 15,
+          "receipts": 15,
+          "sql_executions": 10,
+          "query_attempts": 5,
+          "n": 5,
+          "ok": 5,
+          "requested": 5,
+          "requested_ok": 5,
+          "tokens": 38850,
+          "p50": 5.391,
+          "p95": 5.828,
+          "cost_cny": 0.038768,
+          "errors": {}
+        },
+        "v2_follow": {
+          "input": 22562,
+          "output": 1973,
+          "hits": 14080,
+          "model_calls": 10,
+          "receipts": 10,
+          "sql_executions": 10,
+          "query_attempts": 10,
+          "n": 5,
+          "ok": 0,
+          "requested": 5,
+          "requested_ok": 0,
+          "tokens": 24535,
+          "p50": 2.688,
+          "p95": 3.359,
+          "cost_cny": 0.016656,
+          "errors": {
+            "first_turn": 5
+          }
+        },
+        "v2_overall": {
+          "input": 101949,
+          "output": 11244,
+          "hits": 60800,
+          "model_calls": 45,
+          "receipts": 45,
+          "sql_executions": 42,
+          "query_attempts": 37,
+          "n": 30,
+          "ok": 15,
+          "requested": 30,
+          "requested_ok": 15,
+          "tokens": 113193,
+          "p50": 1.601,
+          "p95": 5.61,
+          "cost_cny": 0.087341,
+          "errors": {
+            "first_turn": 5,
+            "metrics": 9,
+            "dimension": 1
+          }
+        }
+      },
+      "pairs": {
+        "baseline->verified": {
+          "gain": 2,
+          "loss": 3,
+          "both": 6,
+          "neither": 9
+        },
+        "verified->compiled": {
+          "gain": 3,
+          "loss": 1,
+          "both": 7,
+          "neither": 9
+        },
+        "compiled->v2": {
+          "gain": 3,
+          "loss": 3,
+          "both": 7,
+          "neither": 7
+        }
+      }
+    }
+  }
+}
