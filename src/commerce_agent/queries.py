@@ -1,5 +1,6 @@
 """Trusted metric reference SQL. Model SQL is generated independently."""
 from .schemas import QuerySpec
+from .semantic import source_for, expression
 
 
 def quote(value):
@@ -7,17 +8,9 @@ def quote(value):
 
 
 def reference_sql(spec: QuerySpec) -> str:
-    item_level = spec.dimension == "category" or bool(spec.categories)
-    view = "v_items" if item_level else "v_orders"
-    amount = "price_cents" if item_level else "gmv_cents"
+    view, amount = source_for(spec)
     dimension = {"total": "'全部'", "month": "month", "state": "state", "category": "category"}[spec.dimension]
-    expressions = {
-        "gmv": f"COALESCE(SUM({amount}),0)/100.0",
-        "orders": "COUNT(DISTINCT order_id)",
-        "aov": f"COALESCE(SUM({amount}),0)/100.0/NULLIF(COUNT(DISTINCT order_id),0)",
-        "late_rate": ("COUNT(DISTINCT CASE WHEN is_late=1 THEN order_id END)*1.0/"
-                      "NULLIF(COUNT(DISTINCT CASE WHEN eligible_late=1 THEN order_id END),0)"),
-    }
+    expressions = {m: expression(m, amount) for m in spec.metrics}
     selects = []
     for period in spec.periods:
         predicates = [f"purchase_date>={quote(period.start)}", f"purchase_date<{quote(period.end)}"]

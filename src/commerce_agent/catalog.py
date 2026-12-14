@@ -1,9 +1,7 @@
-METRICS = {
-    "gmv": {"name": "成交商品金额", "unit": "BRL", "definition": "已交付且有明细的订单商品金额，不含运费"},
-    "orders": {"name": "成交订单量", "unit": "笔", "definition": "同范围内已交付且有明细的去重订单数"},
-    "aov": {"name": "客单价", "unit": "BRL/笔", "definition": "成交商品金额 / 成交订单量，零分母返回 NULL"},
-    "late_rate": {"name": "延迟交付率", "unit": "ratio", "definition": "实际交付自然日晚于预计自然日的订单数 / 两个日期均有效的订单数"},
-}
+from .semantic import REGISTRY
+
+METRICS = {key: {"name": value.name, "unit": value.unit, "definition": value.definition}
+           for key, value in REGISTRY.items()}
 
 CATALOG = """
 仅有下列批准视图，SQLite 方言：
