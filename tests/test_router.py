@@ -41,6 +41,20 @@ def test_day_and_unavailable(settings):
         assert service.create("2018年7月转化率", "compiled")["query_calls"] == 0
 
 
+def test_adjacent_filters(settings):
+    with closing(AnalysisService(settings)) as s:
+        result = s.create("2018年8月收货州 RJ 品类 electronics 的销售额", "v2")
+        assert result["status"] == "completed"
+        assert result["evidence"][0]["rows"][0]["gmv"] == 20
+
+
+def test_average_alias(settings):
+    with closing(AnalysisService(settings)) as s:
+        result = s.create("2018年7月平均订单金额", "v2")
+        assert result["status"] == "completed"
+        assert result["plan"]["spec"]["metrics"] == ["aov"]
+
+
 def test_rules(july):
     plan = AnalysisPlan(action="analyze", message="", spec=july)
     assert conflict("SP 州销售额", plan) == "收货州"

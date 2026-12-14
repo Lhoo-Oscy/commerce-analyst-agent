@@ -107,7 +107,11 @@ class DemoModel:
     def invoke(self, messages, **kwargs):
         context = json.loads(messages[-1].content) if messages[-1].type == "human" else {}
         if "create_analysis_plan" in self.names:
-            plan = demo_plan(context["question"], context["data_info"], self.categories)
+            question = context["question"]
+            if context.get("v2"):
+                question = question.replace("平均订单金额", "客单价")
+                question = re.sub(r"(?<![A-Za-z])([A-Z]{2})\s+(?=品类\s*[a-z])", r"\1，", question)
+            plan = demo_plan(question, context["data_info"], self.categories)
             if context.get("v2") and plan.spec:
                 text = re.sub(r"(商品件数|不同商品种数|整单金额(?:（BRL）)?)\s*至少\s*\d+", "", context["question"])
                 extra = [k for k, v in EXTRA.items() if any(a in text for a in (v.name, *v.aliases))]

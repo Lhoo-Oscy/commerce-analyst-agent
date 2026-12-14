@@ -1,11 +1,12 @@
 """Small hand-checkable negative controls, independent of actual LLM error rates."""
+from commerce_agent.schemas import Metric
 from commerce_agent.queries import reference_sql
 from commerce_agent.sql_guard import QueryEngine
 
 
 def test_injected_queries(settings, july):
     engine = QueryEngine(settings.warehouse)
-    spec = july.model_copy(update={"dimension": "category", "metrics": ["gmv", "orders", "aov"]})
+    spec = july.model_copy(update={"dimension": "category", "metrics": [Metric.GMV, Metric.ORDERS, Metric.AOV]})
     correct = reference_sql(spec)
     candidates = {
         "equal_price_dedup": correct.replace("SUM(price_cents)", "SUM(DISTINCT price_cents)"),

@@ -1,0 +1,240 @@
+{
+  "split": "validation",
+  "legacy": false,
+  "extension": true,
+  "backend": "demo",
+  "model": null,
+  "dataset_id": "8d1910d457449355c9179875b439820754fa7c967654de636ee909e3b78a645d",
+  "code_sha256": "6433aba37369f5d15885495b3ac1838a137dd62c1a12cb93780b9b638f64d7aa",
+  "cases_sha256": "8f55a53a70bdf75813c690c3e3ac4ee907928d4636a69cfcaffbdc6fa3f47df3",
+  "summary": {
+    "v2": {
+      "n": 10,
+      "failures": {},
+      "p50": 0.617,
+      "p95": 0.672,
+      "passed": {
+        "n": 10,
+        "mean": 1
+      },
+      "intent": {
+        "n": 10,
+        "mean": 1
+      },
+      "plan": {
+        "n": 10,
+        "mean": 1
+      },
+      "numeric": {
+        "n": 10,
+        "mean": 1
+      },
+      "citations": {
+        "n": 0,
+        "mean": null
+      },
+      "repair": {
+        "n": 0,
+        "mean": null
+      },
+      "tokens": {
+        "n": 0,
+        "mean": null
+      },
+      "model_calls": {
+        "n": 10,
+        "mean": 2.5
+      },
+      "sql_executions": {
+        "n": 10,
+        "mean": 2
+      },
+      "query_attempts": {
+        "n": 10,
+        "mean": 1.5
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "explore_sku-1",
+      "variant": "v2",
+      "capability": "explore",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 3,
+      "sql_executions": 2,
+      "query_attempts": 1,
+      "seconds": 0.672,
+      "tokens": null
+    },
+    {
+      "id": "explore_sku-2",
+      "variant": "v2",
+      "capability": "explore",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 3,
+      "sql_executions": 2,
+      "query_attempts": 1,
+      "seconds": 0.672,
+      "tokens": null
+    },
+    {
+      "id": "explore_sku-3",
+      "variant": "v2",
+      "capability": "explore",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 3,
+      "sql_executions": 2,
+      "query_attempts": 1,
+      "seconds": 0.625,
+      "tokens": null
+    },
+    {
+      "id": "explore_sku-4",
+      "variant": "v2",
+      "capability": "explore",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 3,
+      "sql_executions": 2,
+      "query_attempts": 1,
+      "seconds": 0.578,
+      "tokens": null
+    },
+    {
+      "id": "explore_sku-5",
+      "variant": "v2",
+      "capability": "explore",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 3,
+      "sql_executions": 2,
+      "query_attempts": 1,
+      "seconds": 0.593,
+      "tokens": null
+    },
+    {
+      "id": "follow_time-1",
+      "variant": "v2",
+      "capability": "follow",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 2,
+      "sql_executions": 2,
+      "query_attempts": 2,
+      "seconds": 0.625,
+      "tokens": null
+    },
+    {
+      "id": "follow_time-2",
+      "variant": "v2",
+      "capability": "follow",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 2,
+      "sql_executions": 2,
+      "query_attempts": 2,
+      "seconds": 0.609,
+      "tokens": null
+    },
+    {
+      "id": "follow_time-3",
+      "variant": "v2",
+      "capability": "follow",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 2,
+      "sql_executions": 2,
+      "query_attempts": 2,
+      "seconds": 0.626,
+      "tokens": null
+    },
+    {
+      "id": "follow_time-4",
+      "variant": "v2",
+      "capability": "follow",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 2,
+      "sql_executions": 2,
+      "query_attempts": 2,
+      "seconds": 0.577,
+      "tokens": null
+    },
+    {
+      "id": "follow_time-5",
+      "variant": "v2",
+      "capability": "follow",
+      "status": "completed",
+      "passed": true,
+      "failure": null,
+      "intent": true,
+      "plan": true,
+      "numeric": true,
+      "citations": null,
+      "repair": null,
+      "model_calls": 2,
+      "sql_executions": 2,
+      "query_attempts": 2,
+      "seconds": 0.546,
+      "tokens": null
+    }
+  ]
+}
