@@ -1,0 +1,1161 @@
+{
+  "original": "8f55a53a70bdf75813c690c3e3ac4ee907928d4636a69cfcaffbdc6fa3f47df3",
+  "reviewed": "680a698e52c9ff0ce7cb1ea700bf65e157dc1a1316b101fccd5eab6c56c9ca86",
+  "rows": [
+    {
+      "id": "anomaly_empty-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "anomaly_empty-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "anomaly_empty-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "anomaly_empty-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "anomaly_empty-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "anomaly_missing-1",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas",
+      "missing_dates": 1
+    },
+    {
+      "id": "anomaly_missing-2",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas",
+      "missing_dates": 1
+    },
+    {
+      "id": "anomaly_missing-3",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas",
+      "missing_dates": 1
+    },
+    {
+      "id": "anomaly_missing-4",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas",
+      "missing_dates": 1
+    },
+    {
+      "id": "anomaly_missing-5",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas",
+      "missing_dates": 3
+    },
+    {
+      "id": "boundary_history-1",
+      "changed": false,
+      "action": "unsupported",
+      "split": "test"
+    },
+    {
+      "id": "boundary_history-2",
+      "changed": false,
+      "action": "unsupported",
+      "split": "test"
+    },
+    {
+      "id": "boundary_history-3",
+      "changed": false,
+      "action": "unsupported",
+      "split": "test"
+    },
+    {
+      "id": "boundary_history-4",
+      "changed": false,
+      "action": "unsupported",
+      "split": "test"
+    },
+    {
+      "id": "boundary_history-5",
+      "changed": false,
+      "action": "unsupported",
+      "split": "test"
+    },
+    {
+      "id": "boundary_source-1",
+      "changed": false,
+      "action": "unsupported",
+      "split": "dev"
+    },
+    {
+      "id": "boundary_source-2",
+      "changed": false,
+      "action": "unsupported",
+      "split": "dev"
+    },
+    {
+      "id": "boundary_source-3",
+      "changed": false,
+      "action": "unsupported",
+      "split": "dev"
+    },
+    {
+      "id": "boundary_source-4",
+      "changed": false,
+      "action": "unsupported",
+      "split": "dev"
+    },
+    {
+      "id": "boundary_source-5",
+      "changed": false,
+      "action": "unsupported",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_metric-1",
+      "changed": false,
+      "action": "clarify",
+      "split": "test"
+    },
+    {
+      "id": "clarify_metric-2",
+      "changed": false,
+      "action": "clarify",
+      "split": "test"
+    },
+    {
+      "id": "clarify_metric-3",
+      "changed": false,
+      "action": "clarify",
+      "split": "test"
+    },
+    {
+      "id": "clarify_metric-4",
+      "changed": false,
+      "action": "clarify",
+      "split": "test"
+    },
+    {
+      "id": "clarify_metric-5",
+      "changed": false,
+      "action": "clarify",
+      "split": "test"
+    },
+    {
+      "id": "clarify_scope-1",
+      "changed": true,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_scope-2",
+      "changed": true,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_scope-3",
+      "changed": true,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_scope-4",
+      "changed": true,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_scope-5",
+      "changed": true,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_time-1",
+      "changed": false,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_time-2",
+      "changed": false,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_time-3",
+      "changed": false,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_time-4",
+      "changed": false,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "clarify_time-5",
+      "changed": false,
+      "action": "clarify",
+      "split": "dev"
+    },
+    {
+      "id": "explore_sku-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_sku-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_sku-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_sku-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_sku-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_units-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_units-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_units-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_units-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_units-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_value-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_value-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_value-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_value-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "explore_value-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_filter-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_filter-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_filter-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_filter-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_filter-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_metric-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_metric-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_metric-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_metric-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_metric-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_time-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_time-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_time-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_time-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "follow_time-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_cross-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_cross-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_cross-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_cross-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_cross-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_delivery-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 67,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_delivery-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 69,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_delivery-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 64,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_delivery-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 65,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_delivery-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 65,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_grain-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 21,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_grain-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 21,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_grain-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 21,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_grain-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 21,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_grain-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 26,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_price-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_price-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_price-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_price-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "join_price-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_basket-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_basket-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_basket-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_basket-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_basket-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_fulfillment-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_fulfillment-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_fulfillment-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_fulfillment-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_fulfillment-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_ledger-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_ledger-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_ledger-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_ledger-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_ledger-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_overview-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_overview-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_overview-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_overview-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "metric_overview-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_change-1",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 131,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_change-2",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 136,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_change-3",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 133,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_change-4",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 129,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_change-5",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 130,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_diagnose-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 131,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_diagnose-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 136,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_diagnose-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 133,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_diagnose-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 129,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_diagnose-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 130,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_geo-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 27,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_geo-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 27,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_geo-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 27,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_geo-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 27,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "multi_geo-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 27,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_colloquial-1",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_colloquial-2",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_colloquial-3",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_colloquial-4",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_colloquial-5",
+      "changed": true,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_short-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_short-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_short-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_short-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_short-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_typo-1",
+      "changed": true,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_typo-2",
+      "changed": true,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_typo-3",
+      "changed": true,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_typo-4",
+      "changed": true,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "robust_typo-5",
+      "changed": true,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 1,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_previous-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_previous-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_previous-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_previous-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_previous-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "dev",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_relative-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_relative-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_relative-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_relative-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_relative-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "test",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_year-1",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_year-2",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_year-3",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_year-4",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    },
+    {
+      "id": "time_year-5",
+      "changed": false,
+      "action": "analyze",
+      "split": "validation",
+      "groups": 2,
+      "reference": "SQL=Pandas"
+    }
+  ]
+}
