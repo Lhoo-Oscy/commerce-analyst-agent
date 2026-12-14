@@ -13,6 +13,7 @@ from langgraph.types import interrupt
 
 from .catalog import CATALOG
 from .report import build_report
+from .router import V2, route, execute_plan
 from .schemas import AnalysisPlan, QueryRequest, ReportDraft
 from .sql_guard import QueryEngine
 
@@ -62,10 +63,14 @@ class AnalystGraph:
         for name, node in [("plan", self.plan), ("clarify", self.clarify), ("model", self.reason),
                            ("tools", self.tools), ("report", self.report)]:
             builder.add_node(name, node)
+        builder.add_node("route", route)
+        builder.add_node("compiled_query", lambda s: execute_plan(s, self.settings, self.engine))
+        builder.add_conditional_edges("route", lambda s: "clarify" if s["status"] == "waiting" else "compiled_query")
+        builder.add_edge("compiled_query", "report")
         builder.add_edge(START, "plan")
         builder.add_conditional_edges("plan", lambda s: (
             "clarify" if s.get("status") == "waiting" else
-            "model" if s.get("status") == "running" else "report"))
+            ("route" if s["variant"] in V2 else "model") if s.get("status") == "running" else "report"))
         builder.add_edge("clarify", "plan")
         builder.add_conditional_edges("model", lambda s: "tools" if s.get("status") == "tool_pending" else "model" if s.get("status") == "running" else "report")
         builder.add_conditional_edges("tools", lambda s: "model" if s.get("status") == "running" else "report")
@@ -177,7 +182,7 @@ SQL出错或核验失败时读反馈修正，单个规格最多两次修正。
         messages = [SystemMessage(content=system)] + state.get("messages", []) + [
             HumanMessage(content=json.dumps(context, ensure_ascii=False))]
         successful = {e["spec"]["dimension"] for e in state.get("evidence", [])
-                      if e["status"] in ("verified", "executed_unverified")}
+                      if e["status"] in ("verified", "executed_unverified", "compiled")}
         required = set(state["plan"].get("dimensions") or ["total"])
         ready = bool(successful) and required.issubset(successful)
         tools = [finish_analysis] if ready else [run_analysis_query, finish_analysis]
@@ -210,7 +215,7 @@ SQL出错或核验失败时读反馈修正，单个规格最多两次修正。
                     if preview["rejected_citations"]:
                         raise ValueError("报告引用不存在或失败的查询单元格")
                     done = {e["spec"]["dimension"] for e in evidence
-                            if e["status"] in ("verified", "executed_unverified")}
+                            if e["status"] in ("verified", "executed_unverified", "compiled")}
                     if not set(state["plan"].get("dimensions") or ["total"]).issubset(done):
                         raise ValueError("计划要求的查询尚未完成")
                     draft = candidate
@@ -265,7 +270,7 @@ SQL出错或核验失败时读反馈修正，单个规格最多两次修正。
 
     def report(self, state):  #生成结果
         evidence = state.get("evidence", [])
-        good = [e for e in evidence if e["status"] in ("verified", "executed_unverified")]
+        good = [e for e in evidence if e["status"] in ("verified", "executed_unverified", "compiled")]
         status, reason = state.get("status", "error"), state.get("error")
         if status == "completed":
             dimensions = {e["spec"]["dimension"] for e in good}
@@ -275,7 +280,7 @@ SQL出错或核验失败时读反馈修正，单个规格最多两次修正。
         if status == "unsupported":
             reason = state["plan"]["message"]
         report = build_report(state["question"], state.get("plan"), evidence, state.get("draft"),
-                              verified=state["variant"] == "verified", reason=reason, data_info=self.info)
+                              verified=state["variant"] != "baseline", reason=reason, data_info=self.info)
         if report["rejected_citations"] and status == "completed":
             status = "partial"
         return {"report": report, "status": status, "error": reason or ""}

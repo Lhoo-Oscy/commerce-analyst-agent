@@ -62,7 +62,7 @@ class AnalysisService:
         return hashlib.sha256(json.dumps(self.info, sort_keys=True).encode()).hexdigest()
 
     def create(self, question, variant="verified"):
-        if variant not in ("verified", "baseline"):
+        if variant not in ("verified", "baseline", "compiled", "v2"):
             raise ValueError("未知分析模式")
         with self.exclusive():
             self.setup()

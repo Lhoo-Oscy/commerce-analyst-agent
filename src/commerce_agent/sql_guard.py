@@ -64,6 +64,7 @@ class QueryEngine:
         self.database = database
         self.seconds = seconds
         self.max_rows = max_rows
+        self.executions = 0
 
     def execute(self, sql: str, *, deadline=None):
         validate_sql(sql)
@@ -78,6 +79,7 @@ class QueryEngine:
             db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 2_000_000)
             db.set_authorizer(authorizer)
             db.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
+            self.executions += 1
             cursor = db.execute(sql)
             columns = [column[0] for column in cursor.description or []]
             if len(set(columns)) != len(columns):
@@ -96,6 +98,7 @@ class QueryEngine:
 
     def run(self, sql: str, spec: QuerySpec, *, verify=True, seconds=None):
         started = time.monotonic()
+        before = self.executions
         deadline = started + min(self.seconds, seconds if seconds is not None else self.seconds)
         result = {"sql": sql, "spec": spec.model_dump(mode="json"), "checks": [], "status": "error",
                   "columns": [], "rows": [], "truncated": False}
@@ -143,6 +146,7 @@ class QueryEngine:
                 result["warning"] = "该范围无符合口径的订单；NULL 比率不代表零。"
         except (QueryError, ValueError, TypeError) as exc:
             result["error"] = str(exc)
+        result["sql_executions"] = self.executions - before
         result["elapsed_ms"] = round((time.monotonic() - started) * 1000, 2)
         return result
 

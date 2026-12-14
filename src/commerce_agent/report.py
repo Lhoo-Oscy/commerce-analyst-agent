@@ -20,7 +20,7 @@ def format_value(metric, value):
 
 
 def build_report(question, plan, evidence, draft, *, verified=True, reason=None, data_info=None):
-    usable = [e for e in evidence if e["status"] in ("verified", "executed_unverified")]
+    usable = [e for e in evidence if e["status"] in ("verified", "executed_unverified", "compiled")]
     by_id = {e["id"]: e for e in usable}
     findings, rejected = [], []
     for finding in (draft or {}).get("findings", []):
@@ -80,6 +80,8 @@ def build_report(question, plan, evidence, draft, *, verified=True, reason=None,
         "品类订单数可重叠；客单价与延迟率不能按分组直接相加。",
         "金额变化贡献率可能为负或超过百分之百，表示其他分组存在抵消；总变化为零时不计算贡献率。",
     ]
+    if any(q["status"] == "compiled" for q in usable):
+        limitations.append("标准指标经程序编译和业务规则检查，未重复执行参考 SQL。")
     if not verified:
         limitations.append("基础 ReAct 基线：已执行 SQL，但未做指标参考核验。")
     if data_info and data_info.get("source_kind") != "olist":

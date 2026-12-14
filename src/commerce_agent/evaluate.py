@@ -58,7 +58,7 @@ def grade(run, case, oracle):
         raise ValueError("分析题至少需要一个参考查询规格")
     targets = [QuerySpec.model_validate(spec) for spec in specifications]
     queries = [(QuerySpec.model_validate(evidence["spec"]), evidence["rows"])
-               for evidence in run.get("evidence", []) if evidence["status"] in ("verified", "executed_unverified")]
+               for evidence in run.get("evidence", []) if evidence["status"] in ("verified", "executed_unverified", "compiled")]
     missing = [target.dimension for target in targets if not _has_correct_query(
         target, queries, oracle, allow_equivalent_total=len(targets) == 1)]
     if missing:
