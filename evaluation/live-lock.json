@@ -1,0 +1,16 @@
+{
+  "model": "deepseek-flash",
+  "thinking": false,
+  "temperature": 0,
+  "workers": 10,
+  "cases": "680a698e52c9ff0ce7cb1ea700bf65e157dc1a1316b101fccd5eab6c56c9ca86",
+  "source": "6433aba37369f5d15885495b3ac1838a137dd62c1a12cb93780b9b638f64d7aa",
+  "runner": "a07b33cbc8053cf10b191ada1734628a7769d8de0a07b5b0c526efdb45aeda4c",
+  "warehouse": "c627f94e3c96d2d6a960e9c4142eb36a8a31189cc00243bb37416aaf59fe89d9",
+  "budgets": [
+    6,
+    6,
+    180.0,
+    3.0
+  ]
+}
