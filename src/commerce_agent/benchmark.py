@@ -51,7 +51,9 @@ def score(run, case, oracle):
             return values, "budget"
         return values, "execution"
     if case["capability"] == "explore":
-        return values, "missing_cohort_validation"
+        if not got.cohort or got.cohort.model_dump() != case["cohort"]:
+            return {**values, "plan": False}, "cohort"
+        case = {**case, "spec": {**case["spec"], "cohort": case["cohort"]}}
     if case["capability"] == "diagnosis" and not run.get("report", {}).get("drilldown"):
         return values, "missing_drilldown"
     values["numeric"] = grade({**run, "report": {}}, case, oracle)[0]

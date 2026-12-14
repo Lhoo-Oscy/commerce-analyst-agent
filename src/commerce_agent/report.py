@@ -14,6 +14,10 @@ def format_value(metric, value):
         return "无法计算（分母为零或日期缺失）"
     if metric == "late_rate":
         return f"{value:.2%}"
+    if metric in ("units", "sku_count", "eligible_orders", "late_orders"):
+        return f"{int(value):,} {METRICS[metric]['unit']}"
+    if metric in ("unit_price", "units_per_order"):
+        return f"{value:,.2f} {METRICS[metric]['unit']}"
     if metric == "orders":
         return f"{int(value)} 笔"
     return f"{value:,.2f} {METRICS[metric]['unit']}"
@@ -51,7 +55,7 @@ def build_report(question, plan, evidence, draft, *, verified=True, reason=None,
                 prev = indexed.get((first, group), {}).get(metric)
                 current = indexed.get((second, group), {}).get(metric)
                 # Missing groups can be zero-filled only for additive amount/count.
-                if metric in ("gmv", "orders"):
+                if metric in ("gmv", "orders", "units", "sku_count", "late_orders", "eligible_orders"):
                     prev, current = prev or 0, current or 0
                 if prev is None or current is None:
                     continue

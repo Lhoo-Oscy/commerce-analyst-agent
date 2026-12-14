@@ -14,6 +14,14 @@ def reference_sql(spec: QuerySpec) -> str:
     selects = []
     for period in spec.periods:
         predicates = [f"purchase_date>={quote(period.start)}", f"purchase_date<{quote(period.end)}"]
+        if spec.cohort:
+            limit = spec.cohort.minimum
+            condition = {"items": f"COUNT(*) >= {limit}", "skus": f"COUNT(DISTINCT product_id) >= {limit}",
+                         "amount": f"SUM(price_cents) >= {limit * 100}"}[spec.cohort.field]
+            # Purchase date is order-wide. Push it down without changing the basket before counting.
+            window = " AND ".join(predicates)
+            predicates.append(f"order_id IN (SELECT order_id FROM v_items WHERE {window} "
+                              f"GROUP BY order_id HAVING {condition})")
         if spec.states:
             predicates.append("state IN (" + ",".join(map(quote, spec.states)) + ")")
         if spec.categories:

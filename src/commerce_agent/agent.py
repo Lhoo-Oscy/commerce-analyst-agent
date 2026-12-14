@@ -17,6 +17,13 @@ from .drill import drill
 from .router import V2, route, execute_plan
 from .schemas import AnalysisPlan, QueryRequest, ReportDraft
 from .sql_guard import QueryEngine
+from .semantic import EXTRA
+
+V2_GUIDE = "\n".join(f"{k} {v.name} {v.definition}" for k, v in EXTRA.items()) + """
+新增商品指标使用 v_items。整单门槛 cohort 在品类过滤前按 order_id 分组，
+items 为明细条数，skus 为商品 ID 去重数，amount 是商品总金额 BRL，minimum 表示至少。
+只为明确给出以上门槛的提问设置 cohort，门槛字段本身无需作为输出指标。
+"""
 
 
 @tool("create_analysis_plan", args_schema=AnalysisPlan)
@@ -66,7 +73,8 @@ class AnalystGraph:
             builder.add_node(name, node)
         builder.add_node("route", route)
         builder.add_node("compiled_query", lambda s: execute_plan(s, self.settings, self.engine))
-        builder.add_conditional_edges("route", lambda s: "clarify" if s["status"] == "waiting" else "compiled_query")
+        builder.add_conditional_edges("route", lambda s: "clarify" if s["status"] == "waiting" else
+                                      "model" if s["trace"][-1]["path"] == "explore" else "compiled_query")
         builder.add_node("drill", lambda s: drill(s, self.settings, self.engine))
         builder.add_conditional_edges("compiled_query", lambda s: "drill" if s["status"] == "completed"
                                       and any(e.get("path") == "diagnosis" for e in s["trace"]) else "report")
@@ -134,8 +142,10 @@ class AnalystGraph:
             plan = AnalysisPlan(action="clarify", message="请明确统计时间，例如包含年份的月份，或说明按数据中的最近一个月统计。")
             return {"plan": plan.model_dump(mode="json"), "status": "waiting"}
         context = {"question": state["question"], "data_info": self.info}
+        if state["variant"] in V2:
+            context["v2"] = True
         messages = [
-            SystemMessage(content=CATALOG + """
+            SystemMessage(content=CATALOG + (V2_GUIDE if state["variant"] in V2 else "") + """
 你是电商分析师。先返回create_analysis_plan。
 缺少时间或指标含糊则澄清；用户已指明时不可重复问。最近一个月按data_info.date_max所在月，并说明不完整性。
 用户问题里所有明确的指标、过滤条件、比较期间和分组必须保留；期间按时间先后排列，最多两个。
@@ -177,7 +187,7 @@ class AnalystGraph:
             "remaining_model_calls": self.settings.max_model_calls - state.get("model_calls", 0),
             "remaining_queries": self.settings.max_queries - state.get("query_calls", 0),
         }
-        system = CATALOG + """
+        system = CATALOG + (V2_GUIDE if state["variant"] in V2 else "") + """
 根据分析计划选择下一项查询工具；可在一次回复中调用多个查询。
 先完成total，再完成计划要求的其他维度；不要重复成功查询，不得改变期间、指标或过滤条件。
 SQL只输出period、group_key和已声明的指标列，前两列为非空文本，指标为数值或NULL。
@@ -245,15 +255,15 @@ SQL出错或核验失败时读反馈修正，单个规格最多两次修正。
                 request = QueryRequest.model_validate(call["args"])
                 planned = state["plan"]["spec"]
                 submitted = request.spec.model_dump(mode="json")
-                for key in ("periods", "metrics", "states", "categories"):
-                    if submitted[key] != planned[key]:
+                for key in ("periods", "metrics", "states", "categories", "cohort"):
+                    if submitted.get(key) != planned.get(key):
                         raise ValueError(f"查询 {key} 与已确认计划不一致")
                 signature = json.dumps(submitted, sort_keys=True, ensure_ascii=False)
                 attempts[signature] = attempts.get(signature, 0) + 1
                 if attempts[signature] > self.settings.max_repairs + 1:
                     status, error = "partial", "同一查询规格已超过两次修正"
                     raise ValueError(error)
-                result = self.engine.run(request.sql, request.spec, verify=state["variant"] == "verified",
+                result = self.engine.run(request.sql, request.spec, verify=state["variant"] != "baseline",
                                          seconds=remaining)
             except Exception as exc:
                 result = {"sql": str(call["args"].get("sql", "")), "spec": call["args"].get("spec", {}),

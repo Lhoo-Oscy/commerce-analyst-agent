@@ -168,7 +168,7 @@ def compare_rows(actual, expected, metrics):
             if isinstance(av, (str, bool)) or not isinstance(av, (int, float)) or not math.isfinite(av):
                 errors.append(f"{key}/{metric}: 不是有限数值")
                 continue
-            tolerance = 0 if metric == "orders" else 1e-6 if metric == "late_rate" else 0.005
+            tolerance = 0 if metric in ("orders", "units", "sku_count", "late_orders", "eligible_orders") else 1e-6 if metric in ("late_rate", "units_per_order") else 0.005
             if abs(av - bv) > tolerance:
                 errors.append(f"{key}/{metric}: 得到 {av}, 应为 {bv}")
     return errors

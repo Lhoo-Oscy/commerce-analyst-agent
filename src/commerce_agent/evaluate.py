@@ -22,6 +22,8 @@ def _has_correct_query(target, queries, oracle, *, allow_equivalent_total):
         )
         if actual_spec.dimension != target.dimension and not equivalent_single_filter:
             continue
+        if target.cohort != actual_spec.cohort:
+            continue
         if not set(target.metrics).issubset(actual_spec.metrics):
             continue
         if set(actual_spec.states) != set(target.states) or set(actual_spec.categories) != set(target.categories):

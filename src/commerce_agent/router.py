@@ -5,7 +5,7 @@ import time
 from math import isclose
 
 from .queries import reference_sql
-from .schemas import AnalysisPlan, Period
+from .schemas import AnalysisPlan, Cohort, Period
 from .semantic import REGISTRY, source_for
 
 V2 = ("compiled", "v2")
@@ -45,7 +45,18 @@ def route(state):
         except ValueError:
             return {"status": "waiting", "plan": {"action": "clarify", "message": "请确认有效的年月日。"}}
         plan.spec.periods = [Period(label=str(start), start=start, end=start + timedelta(days=1))]
-    field = conflict(state["question"], plan)
+    match = re.search(r"(商品件数|不同商品种数|整单金额(?:（BRL）)?)\s*至少\s*(\d+)(?![\d.])", question)
+    if match and question.count("至少") > 1:
+        return {"status": "waiting", "plan": {"action": "clarify", "message": "一次只支持一个整单门槛，请选择一项。"}}
+    if match and state["variant"] == "v2":
+        code = {"商品件数": "items", "不同商品种数": "skus"}.get(match[1], "amount")
+        if not 1 <= int(match[2]) <= 10000000:
+            return {"status": "waiting", "plan": {"action": "clarify", "message": "请确认门槛正整数范围。"}}
+        plan.spec.cohort = Cohort(field=code, minimum=int(match[2]))
+        question = question.replace(match[0], "")
+    elif plan.spec.cohort or re.search(r"(商品件数|不同商品种数|整单金额).*?(至少|超过|不足|大于|小于)", question):
+        return {"status": "waiting", "plan": {"action": "clarify", "message": "请使用 V2 并注明单个整单门槛，例如商品件数至少2。"}}
+    field = conflict(question, plan)
     if field:
         message = f"问题与计划中的{field}不一致，请补充确认。"
         return {"status": "waiting", "plan": {"action": "clarify", "message": message},
@@ -54,7 +65,9 @@ def route(state):
     if plan.spec.dimension != "total" and plan.spec.dimension not in dimensions:
         dimensions.append(plan.spec.dimension)
     path = "standard" if len(dimensions) == 1 and len(plan.spec.periods) == 1 else "combined"
-    if (state["variant"] == "v2" and len(plan.spec.periods) == 2 and "gmv" in plan.spec.metrics
+    if plan.spec.cohort:
+        path = "explore"
+    elif (state["variant"] == "v2" and len(plan.spec.periods) == 2 and "gmv" in plan.spec.metrics
             and re.search("下钻|诊断|分析.*原因", question)):
         dimensions = list(dict.fromkeys(["total", "category", *dimensions]))
         path = "diagnosis"

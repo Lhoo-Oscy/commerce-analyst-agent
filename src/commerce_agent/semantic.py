@@ -14,7 +14,23 @@ class Definition:
     needs_items: bool = False
 
 
+EXTRA = {
+    "units": Definition("商品件数", "件", "每条明细计一件", "COUNT(*)", ("销量",), additive=True, needs_items=True),
+    "sku_count": Definition("不同商品种数", "种", "按商品 ID 去重", "COUNT(DISTINCT product_id)", needs_items=True),
+    "unit_price": Definition("件单价", "BRL/件", "商品金额除以商品件数", "{gmv}/NULLIF({units},0)",
+                             dependencies=("gmv", "units"), needs_items=True),
+    "units_per_order": Definition("单均件数", "件/笔", "商品件数除以去重订单数", "{units}*1.0/NULLIF({orders},0)",
+                                  dependencies=("units", "orders"), needs_items=True),
+    "max_price": Definition("最高商品单价", "BRL", "商品明细价格最大值", "MAX(price_cents)/100.0", needs_items=True),
+    "min_price": Definition("最低商品单价", "BRL", "商品明细价格最小值", "MIN(price_cents)/100.0", needs_items=True),
+    "late_orders": Definition("迟到单数", "笔", "超过预计日期的去重订单数",
+                              "COUNT(DISTINCT CASE WHEN is_late=1 THEN order_id END)"),
+    "eligible_orders": Definition("有效交付单数", "笔", "两个日期有效的去重订单数",
+                                  "COUNT(DISTINCT CASE WHEN eligible_late=1 THEN order_id END)"),
+}
+
 REGISTRY = {
+    **EXTRA,
     "gmv": Definition("成交商品金额", "BRL", "已交付订单商品金额，不含运费",
                       "COALESCE(SUM({amount}),0)/100.0", ("GMV", "销售额", "成交金额"), additive=True),
     "orders": Definition("成交订单量", "笔", "同范围去重订单数", "COUNT(DISTINCT order_id)",

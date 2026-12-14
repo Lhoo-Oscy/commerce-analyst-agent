@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage
 from langchain_openai import ChatOpenAI
 
 from .queries import reference_sql
+from .semantic import EXTRA
 from .schemas import AnalysisPlan, Period, QuerySpec
 
 
@@ -107,6 +108,13 @@ class DemoModel:
         context = json.loads(messages[-1].content) if messages[-1].type == "human" else {}
         if "create_analysis_plan" in self.names:
             plan = demo_plan(context["question"], context["data_info"], self.categories)
+            if context.get("v2") and plan.spec:
+                text = re.sub(r"(商品件数|不同商品种数|整单金额(?:（BRL）)?)\s*至少\s*\d+", "", context["question"])
+                extra = [k for k, v in EXTRA.items() if any(a in text for a in (v.name, *v.aliases))]
+                if extra:
+                    core = list(plan.spec.metrics) if re.search("销售额|成交金额|成交商品金额|GMV|订单量|订单数|客单价|延迟", text) else []
+                    plan = AnalysisPlan.model_validate({**plan.model_dump(), "spec": {
+                        **plan.spec.model_dump(), "metrics": [*core, *extra]}})
             return AIMessage(content="", tool_calls=[
                 {"id": "plan", "name": "create_analysis_plan", "args": plan.model_dump(mode="json")}])
         # Graph supplies a final human context message with the accumulated evidence.

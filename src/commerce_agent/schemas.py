@@ -14,6 +14,19 @@ class Metric(StrEnum):
     ORDERS = "orders"
     AOV = "aov"
     LATE_RATE = "late_rate"
+    UNITS = "units"
+    SKU_COUNT = "sku_count"
+    UNIT_PRICE = "unit_price"
+    UNITS_PER_ORDER = "units_per_order"
+    MAX_PRICE = "max_price"
+    MIN_PRICE = "min_price"
+    LATE_ORDERS = "late_orders"
+    ELIGIBLE_ORDERS = "eligible_orders"
+
+
+class Cohort(StrictModel):
+    field: Literal["items", "skus", "amount"]
+    minimum: int = Field(ge=1, le=10000000, strict=True)
 
 
 class Period(StrictModel):
@@ -30,9 +43,10 @@ class Period(StrictModel):
 
 class QuerySpec(StrictModel):
     periods: list[Period] = Field(min_length=1, max_length=2)
-    metrics: list[Metric] = Field(default_factory=lambda: list(Metric), min_length=1)
+    metrics: list[Metric] = Field(default_factory=lambda: [Metric.GMV, Metric.ORDERS, Metric.AOV, Metric.LATE_RATE], min_length=1)
     dimension: Literal["total", "month", "state", "category"] = "total"
     states: list[str] = Field(default_factory=list, max_length=27)
+    cohort: Cohort | None = None
     categories: list[str] = Field(default_factory=list, max_length=100)
 
     @model_validator(mode="after")
