@@ -113,6 +113,9 @@ class AnalystGraph:
 
     def plan(self, state): #理解问题
         question = state["question"]
+        if state["variant"] in V2 and re.search("广告支出|广告费|获客成本|转化率|广告投入|投放费用", question):
+            return {"status": "unsupported", "plan": {"action": "unsupported",
+                    "message": "数据源缺少曝光、访问与广告投放记录，无法计算该指标。"}}
         years = [int(y) for y in re.findall(r"20\d{2}", question)]
         lo, hi = date.fromisoformat(self.info["date_min"]), date.fromisoformat(self.info["date_max"])
         months = [(int(y), int(m)) for y, m in re.findall(r"(20\d{2})[-年](\d{1,2})", question)]

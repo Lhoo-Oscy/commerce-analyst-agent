@@ -32,6 +32,15 @@ def test_combined(settings):
         assert service.create(q, "compiled")["status"] == "partial"
 
 
+def test_day_and_unavailable(settings):
+    with closing(AnalysisService(settings)) as service:
+        r = service.create("2018年7月1日的销售额", "v2")
+        assert r["evidence"][0]["rows"][0]["gmv"] == 200
+        assert service.create("2018年7月32日订单量", "v2")["status"] == "waiting"
+        assert service.create("2018年7月广告支出", "v2")["status"] == "unsupported"
+        assert service.create("2018年7月转化率", "compiled")["query_calls"] == 0
+
+
 def test_rules(july):
     plan = AnalysisPlan(action="analyze", message="", spec=july)
     assert conflict("SP 州销售额", plan) == "收货州"

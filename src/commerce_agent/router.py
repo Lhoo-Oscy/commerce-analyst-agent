@@ -1,10 +1,11 @@
 """Route approved plans without asking the model to regenerate known SQL."""
+from datetime import date, timedelta
 import re
 import time
 from math import isclose
 
 from .queries import reference_sql
-from .schemas import AnalysisPlan
+from .schemas import AnalysisPlan, Period
 from .semantic import REGISTRY, source_for
 
 V2 = ("compiled", "v2")
@@ -35,6 +36,15 @@ def conflict(question, plan):
 
 def route(state):
     plan = AnalysisPlan.model_validate(state["plan"])
+    question = state["question"]
+    days = re.findall(r"(20\d{2})[年-](\d{1,2})[月-](\d{1,2})(?:日|号)?", question)
+    if len(days) == 1 and len(plan.spec.periods) == 1 and not re.search(
+            r"以来|截至|至|之后|之前|起|以前|最近|到|过去|连续|前后|往前|往后|~|—", question):
+        try:
+            start = date(*map(int, days[0]))
+        except ValueError:
+            return {"status": "waiting", "plan": {"action": "clarify", "message": "请确认有效的年月日。"}}
+        plan.spec.periods = [Period(label=str(start), start=start, end=start + timedelta(days=1))]
     field = conflict(state["question"], plan)
     if field:
         message = f"问题与计划中的{field}不一致，请补充确认。"
@@ -44,7 +54,7 @@ def route(state):
     if plan.spec.dimension != "total" and plan.spec.dimension not in dimensions:
         dimensions.append(plan.spec.dimension)
     path = "standard" if len(dimensions) == 1 and len(plan.spec.periods) == 1 else "combined"
-    return {"plan": {**state["plan"], "dimensions": dimensions},
+    return {"plan": {**plan.model_dump(mode="json"), "dimensions": dimensions},
             "trace": [*state["trace"], {"event": "route", "path": path}]}
 
 
