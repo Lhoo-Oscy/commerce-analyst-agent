@@ -54,6 +54,10 @@ def route(state):
     if plan.spec.dimension != "total" and plan.spec.dimension not in dimensions:
         dimensions.append(plan.spec.dimension)
     path = "standard" if len(dimensions) == 1 and len(plan.spec.periods) == 1 else "combined"
+    if (state["variant"] == "v2" and len(plan.spec.periods) == 2 and "gmv" in plan.spec.metrics
+            and re.search("下钻|诊断|分析.*原因", question)):
+        dimensions = list(dict.fromkeys(["total", "category", *dimensions]))
+        path = "diagnosis"
     return {"plan": {**plan.model_dump(mode="json"), "dimensions": dimensions},
             "trace": [*state["trace"], {"event": "route", "path": path}]}
 

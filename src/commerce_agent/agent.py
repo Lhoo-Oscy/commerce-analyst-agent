@@ -13,6 +13,7 @@ from langgraph.types import interrupt
 
 from .catalog import CATALOG
 from .report import build_report
+from .drill import drill
 from .router import V2, route, execute_plan
 from .schemas import AnalysisPlan, QueryRequest, ReportDraft
 from .sql_guard import QueryEngine
@@ -66,7 +67,10 @@ class AnalystGraph:
         builder.add_node("route", route)
         builder.add_node("compiled_query", lambda s: execute_plan(s, self.settings, self.engine))
         builder.add_conditional_edges("route", lambda s: "clarify" if s["status"] == "waiting" else "compiled_query")
-        builder.add_edge("compiled_query", "report")
+        builder.add_node("drill", lambda s: drill(s, self.settings, self.engine))
+        builder.add_conditional_edges("compiled_query", lambda s: "drill" if s["status"] == "completed"
+                                      and any(e.get("path") == "diagnosis" for e in s["trace"]) else "report")
+        builder.add_edge("drill", "report")
         builder.add_edge(START, "plan")
         builder.add_conditional_edges("plan", lambda s: (
             "clarify" if s.get("status") == "waiting" else

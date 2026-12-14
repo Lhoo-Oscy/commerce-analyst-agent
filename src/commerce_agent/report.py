@@ -109,6 +109,10 @@ def build_report(question, plan, evidence, draft, *, verified=True, reason=None,
                 statements.append(str(row["period"]) + "：" + "；".join(
                     METRICS[m]["name"] + "为 " + format_value(m, row[m]) for m in query["spec"]["metrics"]) + "。")
     summary = "\n\n".join(statements) or "请结合下列分组查询、期间比较和核验记录阅读分析。"
+    drilldown = next((e["drill"] for e in usable if "drill" in e), None)
+    if drilldown:
+        summary += (f"\n\n按总变化方向选择贡献最大的品类 {drilldown['category']}，"
+                    f"金额变化 {drilldown['delta']:+,.2f} BRL，已按收货州下钻并核对金额。")
     model_notes = text_only((draft or {}).get("summary", ""))
     lines = ["# 电商经营分析报告", "", f"问题：{question}", "", summary, ""]
     if plan:
@@ -127,7 +131,8 @@ def build_report(question, plan, evidence, draft, *, verified=True, reason=None,
     if drivers:
         lines += ["", "## 金额变化的主要构成", ""]
         for driver in drivers:
-            lines.append(f"{driver['dimension']} 分解 [{driver['query_id']}]，总差额 {driver['total_delta']:,.2f} BRL：")
+            label = next((q["drill"]["category"] for q in usable if q["id"] == driver["query_id"] and "drill" in q), "")
+            lines.append(f"{label} {driver['dimension']} 分解 [{driver['query_id']}]，总差额 {driver['total_delta']:,.2f} BRL：")
             for row in driver["groups"]:
                 share = "不计算" if row["contribution_share"] is None else f"{row['contribution_share']:.2%}"
                 lines.append(f"- {row['group_key']}：差额 {row['delta']:,.2f} BRL，变化贡献率 {share}。")
@@ -143,5 +148,5 @@ def build_report(question, plan, evidence, draft, *, verified=True, reason=None,
     if not usable:
         lines += ["", "没有可用于支持数值结论的查询证据。"]
     lines += ["", "## 限制与未完成部分", ""] + ["- " + x for x in limitations]
-    return {"summary": summary, "model_notes_unreviewed": model_notes, "findings": findings, "comparisons": comparisons,
+    return {"drilldown": drilldown, "summary": summary, "model_notes_unreviewed": model_notes, "findings": findings, "comparisons": comparisons,
             "drivers": drivers, "limitations": limitations, "rejected_citations": rejected, "markdown": "\n".join(lines)}
