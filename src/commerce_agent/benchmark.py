@@ -12,6 +12,7 @@ from statistics import mean, median
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
+from .assessment import allowed_metrics, all_evidence_valid, equivalent_dimension
 from .config import ROOT, Settings
 from .evaluate import grade
 from .oracle import PandasOracle
@@ -38,11 +39,18 @@ def score(run, case, oracle):
     values["plan"] = False
     if [(p.start, p.end) for p in got.periods] != [(p.start, p.end) for p in expected.periods]:
         return values, "time"
-    if set(expected.metrics) != set(got.metrics):
+    revised = "allowed_auxiliary" in case
+    if revised:
+        if not set(expected.metrics) <= set(got.metrics) <= allowed_metrics(case, expected):
+            return values, "metrics"
+        if (got.cohort.model_dump() if got.cohort else None) != case.get("cohort", case["spec"].get("cohort")):
+            return values, "cohort"
+    elif set(expected.metrics) != set(got.metrics):
         return values, "metrics"
     if set(expected.states) != set(got.states) or set(expected.categories) != set(got.categories):
         return values, "filter"
-    if expected.dimension not in (plan.get("dimensions") or [got.dimension]):
+    dimensions = plan.get("dimensions") or [got.dimension]
+    if expected.dimension not in dimensions and not (revised and equivalent_dimension(expected, dimensions)):
         return values, "dimension"
     values["plan"] = True
     if status != "completed":
@@ -59,6 +67,8 @@ def score(run, case, oracle):
     values["numeric"] = grade({**run, "report": {}}, case, oracle)[0]
     if not values["numeric"]:
         return values, "numeric"
+    if revised and not all_evidence_valid(run, case, oracle, QuerySpec.model_validate(case["spec"])):
+        return {**values, "numeric": False}, "evidence"
     report = run.get("report", {})
     if report.get("findings") or report.get("rejected_citations"):
         values["citations"] = not bool(report.get("rejected_citations"))
