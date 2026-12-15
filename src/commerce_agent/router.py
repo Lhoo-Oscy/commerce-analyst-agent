@@ -36,7 +36,8 @@ def conflict(question, plan):
 
 def route(state):
     plan = AnalysisPlan.model_validate(state["plan"])
-    question = state["question"]
+    # The original follow-up is an edit, not a standalone natural-language question.
+    question = "" if state.get("inherited") else state["question"]
     days = re.findall(r"(20\d{2})[年-](\d{1,2})[月-](\d{1,2})(?:日|号)?", question)
     if len(days) == 1 and len(plan.spec.periods) == 1 and not re.search(
             r"以来|截至|至|之后|之前|起|以前|最近|到|过去|连续|前后|往前|往后|~|—", question):

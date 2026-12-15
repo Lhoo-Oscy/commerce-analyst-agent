@@ -1,4 +1,4 @@
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import hashlib
 import json
 import sqlite3
@@ -71,6 +71,7 @@ class AnalysisService:
         with self.exclusive():
             self.setup()
             turn = {}
+            inherited = None
             if parent_id is not None:
                 parent = self.store.get(parent_id)
                 if parent["dataset_id"] != self.fingerprint:
@@ -78,7 +79,13 @@ class AnalysisService:
                 if parent["variant"] != "v2" or parent["status"] != "completed" or variant != "v2":
                     raise ValueError("仅支持已完成的 V2 任务追问")
                 turn = {"parent_id": parent_id, "follow_up": question}
-                question = resolve(parent, question)
+                inherited, changed = resolve(parent, question)
+                turn["edited_fields"] = changed
+                if "categories" in changed and inherited["spec"]["categories"]:
+                    with closing(sqlite3.connect(self.settings.warehouse.as_uri()+"?mode=ro", uri=True)) as db:
+                        if not db.execute("SELECT 1 FROM v_items WHERE category=? LIMIT 1",
+                                          (inherited["spec"]["categories"][0],)).fetchone():
+                            raise ValueError("当前数据中没有该英文品类")
             run = {**turn, "id": uuid4().hex, "created": utc_now(), "question": question,
                    "status": "running", "variant": variant, "backend": self.settings.mode,
                    "dataset_id": self.fingerprint, "data_info": self.info, "code_sha256": self.code_hash}
@@ -86,6 +93,9 @@ class AnalysisService:
             initial = {"question": question, "variant": variant, "status": "running", "messages": [],
                        "evidence": [], "attempts": {}, "trace": [], "model_calls": 0, "query_calls": 0,
                        "input_tokens": 0, "output_tokens": 0, "elapsed": 0}
+            if inherited:
+                initial["inherited"] = inherited
+                initial["trace"].append({"event":"inherit", "parent":parent_id, "fields":changed})
             return self._invoke(run, initial)
 
     def resume(self, run_id, answer):

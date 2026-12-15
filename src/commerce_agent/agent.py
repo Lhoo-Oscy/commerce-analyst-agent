@@ -46,6 +46,7 @@ def finish_analysis(**kwargs):
 
 class State(TypedDict, total=False):
     question: str
+    inherited: dict
     plan: dict
     messages: Annotated[list, add_messages]
     evidence: list
@@ -125,6 +126,12 @@ class AnalystGraph:
 
     def plan(self, state): #理解问题
         question = state["question"]
+        if state.get("inherited"):
+            inherited = AnalysisPlan.model_validate(state["inherited"])
+            lo, hi = date.fromisoformat(self.info["date_min"]), date.fromisoformat(self.info["date_max"])
+            if any(p.end <= lo or p.start > hi for p in inherited.spec.periods):
+                return {"status":"unsupported", "plan":{"action":"unsupported", "message":"追问超出当前数据范围。"}}
+            return {"status":"running", "plan":inherited.model_dump(mode="json")}
         if state["variant"] in V2 and re.search("广告支出|广告费|获客成本|转化率|广告投入|投放费用", question):
             return {"status": "unsupported", "plan": {"action": "unsupported",
                     "message": "数据源缺少曝光、访问与广告投放记录，无法计算该指标。"}}
